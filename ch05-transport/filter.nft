@@ -1,0 +1,8 @@
+# 라우터: 82번 포트로 가는 패킷과 외부에서 오는 DNS 질의를 응답 없이 버린다(drop).
+table ip guard {
+  chain check {
+    type filter hook forward priority 0; policy accept;
+    tcp dport 82 counter drop
+    iifname "ext" meta l4proto { tcp, udp } th dport 53 counter drop
+  }
+}

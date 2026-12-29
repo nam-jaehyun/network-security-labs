@@ -1,0 +1,26 @@
+# 하늘마켓 방화벽: 기본은 차단, 허용할 것만 적는다
+flush ruleset
+define OFFICE = 172.16.20.0/24
+define WEB = 172.16.10.10
+table inet filter {
+  set blocked { type ipv4_addr; flags interval, timeout; }
+  chain input {                                   # 방화벽 자신으로 들어오는 패킷
+    type filter hook input priority 0; policy drop;
+    ct state vmap { established : accept, related : accept, invalid : drop }
+    iif lo accept
+    iifname "lan" ip saddr $OFFICE tcp dport 22 accept
+    icmp type { destination-unreachable, time-exceeded, echo-request } limit rate 10/second accept
+  }
+  chain transit {                                 # 방화벽을 통과하는 패킷
+    type filter hook forward priority 0; policy drop;
+    ct state vmap { established : accept, related : accept, invalid : drop }
+    ip saddr @blocked counter drop
+    iifname "ext" ip daddr $WEB tcp dport { 80, 443 } counter accept
+    iifname "lan" ip daddr $WEB tcp dport { 22, 80, 443 } counter accept
+    iifname "lan" oifname "ext" tcp dport { 80, 443 } counter accept
+    counter limit rate 5/second log prefix "fw-drop " group 1     # 모두 세고, 로그는 초당 5개까지
+  }
+}
+table ip nat {
+  chain out { type nat hook postrouting priority srcnat; oifname "ext" ip saddr $OFFICE masquerade; }
+}

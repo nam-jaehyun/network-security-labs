@@ -1,0 +1,5 @@
+{"public": ["web"], "imds": "v2", "groups": {
+ "web-sg": {"in": [["0.0.0.0/0",443]], "out": [["app-sg",8080]]},
+ "app-sg": {"in": [["web-sg",8080]], "out": [["db-sg",5432],["203.0.113.50/32",80]]},
+ "db-sg": {"in": [["app-sg",5432]], "out": []}},
+ "servers": {"web": ["web-sg"], "app": ["app-sg"], "db": ["db-sg"]}}

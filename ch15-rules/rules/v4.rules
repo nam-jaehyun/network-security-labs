@@ -1,0 +1,4 @@
+alert http !172.16.0.0/16 any -> 172.16.10.0/24 any (msg:"관리 화면 접속"; flow:to_server,established; http.uri; content:"/admin"; startswith; sid:1000101; rev:2;)
+alert http 172.16.10.0/24 any -> any any (msg:"로그인 실패 반복"; flow:to_client,established; http.stat_code; content:"401"; threshold:type both, track by_dst, count 10, seconds 60; xbits:set,guess,track ip_dst,expire 300; sid:1000102; rev:2;)
+alert http 172.16.10.0/24 any -> any any (msg:"실패 반복 뒤 로그인 성공"; flow:to_client,established; flowbits:isset,login; http.stat_code; content:"200"; xbits:isset,guess,track ip_dst; priority:1; sid:1000103; rev:1;)
+alert http any any -> 172.16.10.0/24 any (msg:"로그인 요청 표시"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/login"; flowbits:set,login; flowbits:noalert; sid:1000104; rev:1;)

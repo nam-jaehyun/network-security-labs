@@ -1,0 +1,2 @@
+alert http !172.16.0.0/16 any -> 172.16.10.0/24 any (msg:"관리 화면 접속"; flow:to_server,established; http.uri; content:"/admin"; startswith; sid:1000101; rev:2;)
+alert http 172.16.10.0/24 any -> any any (msg:"로그인 실패 반복"; flow:to_client,established; http.stat_code; content:"401"; threshold:type both, track by_dst, count 10, seconds 60; sid:1000102; rev:1;)

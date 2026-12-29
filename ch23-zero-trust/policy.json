@@ -1,0 +1,5 @@
+{
+  "board":  {"who": ["everyone"], "device": "any", "mfa": false},
+  "orders": {"who": ["ops", "dev"], "device": "managed", "mfa": false, "patch_late": 14},
+  "hr":     {"who": ["hr"], "device": "managed", "mfa": true, "patch_late": 14, "disk": true}
+}

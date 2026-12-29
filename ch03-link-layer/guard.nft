@@ -1,0 +1,13 @@
+# 스위치의 두 가지 검사. DHCP 응답은 라우터 포트에서만 받고, ARP는 등록된 포트·MAC·IP의 짝과 다르면 버린다.
+table bridge guard {
+  set arp_ok {                       # 허용할 포트, MAC, IP의 짝
+    type ifname . ether_addr . ipv4_addr
+    elements = { "p1" . 02:00:00:00:20:01 . 172.16.20.254, "p2" . 02:00:00:00:20:02 . 172.16.20.30,
+                 "p3" . 02:00:00:00:20:03 . 172.16.20.40,  "p4" . 02:00:00:00:20:04 . 172.16.20.66 }
+  }
+  chain check {
+    type filter hook forward priority 0; policy accept;
+    udp sport 67 iifname != "p1" counter drop comment "DHCP 응답은 p1에서만"
+    ether type arp iifname . arp saddr ether . arp saddr ip != @arp_ok counter drop comment "등록된 짝과 다른 ARP"
+  }
+}

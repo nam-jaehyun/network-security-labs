@@ -1,0 +1,4 @@
+alert http any any -> 172.16.10.0/24 any (msg:"시스템 파일 접근 시도 (/etc/passwd)"; flow:to_server,established; http.uri; content:"/etc/passwd"; sid:1000001; rev:1;)
+alert http any any -> 172.16.10.0/24 any (msg:"알려진 스캐너의 User-Agent (sqlmap)"; flow:to_server,established; http.user_agent; content:"sqlmap"; nocase; sid:1000002; rev:1;)
+alert tcp any any -> 172.16.10.0/24 any (msg:"SYN 스캔: 5초에 15번 이상"; flags:S; flow:stateless; threshold:type both, track by_src, count 15, seconds 5; sid:1000003; rev:1;)
+alert tcp any any -> 172.16.10.0/24 80 (msg:"패킷 단위 검사 (/etc/passwd)"; flow:no_stream; content:"/etc/passwd"; sid:1000004; rev:1;)

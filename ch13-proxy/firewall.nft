@@ -1,0 +1,13 @@
+# 사무실은 프록시에만, 프록시는 외부에만 접속한다. 고객의 요청은 waf로 가고, waf만 app에 접속한다.
+flush ruleset
+table inet filter {
+  chain transit {
+    type filter hook forward priority 0; policy drop;
+    ct state established,related accept
+    iifname "pc" oifname "proxy" tcp dport 3128 accept
+    iifname "proxy" oifname "ext" tcp dport 443 accept
+    iifname { "pc", "ext" } oifname "waf" tcp dport 80 accept
+    iifname "waf" oifname "app" tcp dport 8080 accept
+    iifname "pc" counter reject with tcp reset
+  }
+}

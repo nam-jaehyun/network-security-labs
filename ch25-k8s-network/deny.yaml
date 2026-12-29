@@ -1,0 +1,7 @@
+# market의 모든 Pod: 들어오는 통신(Ingress)과 나가는 통신(Egress)을 모두 기본 거부
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny, namespace: market}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]

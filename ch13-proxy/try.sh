@@ -1,0 +1,3 @@
+#!/bin/bash
+# 검색어를 하나씩 보내고 웹 방화벽의 응답 코드를 본다. usage: [PAGE=/다른경로] ./try.sh '검색어' …
+for q in "$@"; do ./on.sh pc curl -s -o /dev/null -w '%{http_code}  ' --get --data-urlencode "q=$q" http://www.market.example.com${PAGE:-/search}; echo "$q"; done

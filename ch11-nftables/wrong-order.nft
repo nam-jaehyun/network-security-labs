@@ -1,0 +1,10 @@
+# 순서가 잘못된 예: 넓은 허용이 먼저 나온다
+flush ruleset
+table inet filter {
+  chain transit {
+    type filter hook forward priority 0; policy drop;
+    ct state established,related accept
+    ip daddr 172.16.10.0/24 counter accept comment "서버 네트워크 허용"
+    iifname "ext" tcp dport 5432 counter drop comment "외부의 DB 접속 차단"
+  }
+}

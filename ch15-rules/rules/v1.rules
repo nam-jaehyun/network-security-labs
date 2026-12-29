@@ -1,0 +1,1 @@
+alert http any any -> 172.16.10.0/24 any (msg:"관리 화면 접속"; content:"admin"; sid:1000101; rev:1;)

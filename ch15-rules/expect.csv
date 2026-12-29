@@ -1,0 +1,10 @@
+file,sids
+n1-shop,
+n2-help,
+n3-login,
+n4-dns,
+a1-admin,1000101
+a2-admin-case,1000101
+a3-guess,1000102
+a4-guess-ok,1000102 1000103
+a5-dns-long,1000105

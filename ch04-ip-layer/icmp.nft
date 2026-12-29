@@ -1,0 +1,10 @@
+# 라우터를 거쳐 가는 ICMP를 Type별로 허용한다. 라우터가 직접 보내는 ICMP는 output으로 나가므로 이 체인을 거치지 않는다.
+table inet icmp_policy {
+  chain check {
+    type filter hook forward priority 0; policy accept;
+    icmp type { destination-unreachable, time-exceeded, parameter-problem } counter accept   # 오류 메시지: 정상 통신에 필요하다
+    icmp type echo-reply accept
+    icmp type echo-request limit rate 5/second burst 5 packets accept                         # ping: 초당 개수를 제한한다
+    meta l4proto icmp counter drop                                                            # 나머지: Redirect, 한도를 넘은 ping 등
+  }
+}

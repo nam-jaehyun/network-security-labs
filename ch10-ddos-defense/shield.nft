@@ -1,0 +1,12 @@
+# 원본(web)은 edge에서 온 접속만 받는다. 반사 공격에 쓰이는 출발지 포트를 차단하고, 출발지당 새 연결 수를 제한한다.
+destroy table inet shield      # 다시 적용해도 규칙이 겹치지 않게 먼저 지운다
+table inet shield {
+  set flood { type ipv4_addr; flags dynamic, timeout; timeout 1m; }
+  chain check {
+    type filter hook forward priority 0; policy accept;
+    ct state established,related accept
+    iifname != "edge" ip daddr 172.16.10.10 counter drop comment "원본 직접 접속"
+    udp sport { 53, 123, 1900, 11211 } iifname "load" counter drop comment "반사 공격의 출발지 포트"
+    iifname "load" tcp dport 80 ct state new add @flood { ip saddr limit rate over 20/second burst 40 packets } counter drop comment "새 연결 한도 초과"
+  }
+}

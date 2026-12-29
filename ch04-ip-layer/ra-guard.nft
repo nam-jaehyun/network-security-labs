@@ -1,0 +1,7 @@
+# 스위치: 라우터가 연결된 포트 p1에서 온 RA와 Redirect만 전달한다.
+table bridge guard {
+  chain check {
+    type filter hook forward priority 0; policy accept;
+    icmpv6 type { nd-router-advert, nd-redirect } iifname != "p1" counter drop
+  }
+}

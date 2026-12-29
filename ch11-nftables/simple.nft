@@ -1,0 +1,9 @@
+# 상태를 보지 않는 필터: 사무실에서 외부 웹만 쓰게 하려던 규칙
+flush ruleset
+table inet old {
+  chain check {
+    type filter hook forward priority 0; policy drop;
+    iifname "lan" tcp dport 443 accept
+    oifname "lan" tcp sport 443 accept      # 응답을 받으려고 허용
+  }
+}

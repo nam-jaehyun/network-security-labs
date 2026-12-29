@@ -1,0 +1,7 @@
+# 상점에 임시로 만드는 Pod. 처음에는 정책이 허용하지 않는 라벨(app: tool)을 붙인다
+apiVersion: v1
+kind: Pod
+metadata: {name: helper, namespace: market, labels: {app: tool}}
+spec:
+  containers:
+  - {name: helper, image: "registry.k8s.io/e2e-test-images/agnhost:2.53", args: ["pause"]}
